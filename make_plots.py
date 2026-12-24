@@ -1,6 +1,7 @@
 """Static figures -> plots/*.png. Run after process_data.py, fetch_forecast.py and mortality.py."""
 import json
 import geopandas as gpd, matplotlib; matplotlib.use("Agg")
+from matplotlib import font_manager
 import matplotlib.pyplot as plt, numpy as np, pandas as pd
 from matplotlib.colors import ListedColormap, BoundaryNorm
 from matplotlib.lines import Line2D
@@ -12,7 +13,8 @@ INK, INK2, GRID, ND = "#191919", "#666666", "#e2e2de", "#e4e4e0"
 C = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac"]
 SEQ = ["#cce3fd", "#84b9f3", "#338ced", "#1b64be", "#0e3d7e"]
 COH = {"n0_4": "0–4", "n5_14": "5–14", "n15_59": "15–59", "n60_69": "60–69", "n70": "70+"}
-plt.rcParams.update({"font.family": ["Segoe UI", "DejaVu Sans"], "font.size": 10.5, "text.color": INK, "axes.labelcolor": INK2,
+for w in (400, 700): font_manager.fontManager.addfont(p("fonts", f"Roboto-{w}.ttf"))
+plt.rcParams.update({"font.family": ["Roboto", "DejaVu Sans"], "font.size": 10.5, "text.color": INK, "axes.labelcolor": INK2,
     "xtick.color": INK2, "ytick.color": INK, "axes.edgecolor": GRID, "axes.spines.top": False, "axes.spines.right": False,
     "axes.spines.left": False, "axes.grid": False, "savefig.dpi": 170, "figure.facecolor": "white"})
 SRC = "Heat: HeatReady downscaled daily maximum heat index, average Sep 1–Dec 8, 2026. Population: IBGE Census 2022. Santa Cruz and Jacarepaguá have no downscaled data;\nthey, Gericinó and bairros under 2,000 people are excluded. The model gives each value a wide margin (about ±3.8°C), so the order within the 20 is uncertain."
@@ -104,7 +106,7 @@ def mortality():
     ax[0].set_ylabel("Relative risk of death"); b = ax[3]; y = [2, 1, 0]
     for yy, n in zip(y, G): e = m["groups"][n]["extreme_heat_deaths_per_year"]; b.plot(e[1:], [yy, yy], color=C[0], lw=2); b.plot(e[0], yy, "o", ms=9, color=C[0]); b.text(e[0], yy+.16, f"{e[0]}", ha="center", size=11, weight="bold")
     b.set_yticks(y, [n.replace("-", "–") for n in G]); b.set_ylim(-.5, 2.6); b.set_xlim(0, 340); b.tick_params(length=0); b.grid(axis="x", color=GRID); b.set_axisbelow(True); b.set_title("Deaths a year linked\nto extreme heat", loc="left", size=12, weight="bold"); b.set_xlabel("Estimate and 95% interval")
-    e = m["groups"]["all"]["extreme_heat_deaths_per_year"]; head(f, "Heat raises the risk of death at every age, most of all after 80", f"Rio residents, natural causes, 2016–2025 (Mar 2020–Mar 2022 left out). Effects add up over 8 days. All ages: about {e[0]} deaths a year ({e[1]}–{e[2]}).", f"Deaths: SIM/DATASUS. Heat: city average of downscaled heat index, estimated from ERA5-Land. Extreme heat = days above the 95th percentile ({m['p95']:.1f}°C). Risk is relative to a {m['reference']:.0f}°C day. Shading: 95% interval. Citywide; the public records do not give bairro of residence.")
+    e = m["groups"]["all"]["extreme_heat_deaths_per_year"]; head(f, "Heat raises the risk of death at every age, most of all after 80", f"Rio residents, natural causes, 2016–2025 (Mar 2020–Mar 2022 left out). Effects add up over 8 days. All ages: about {e[0]} deaths a year ({e[1]}–{e[2]}).", f"Deaths: SIM/DATASUS. Heat: city average of downscaled heat index, estimated from ERA5-Land. Extreme heat = days above the 95th percentile ({m['p95']:.1f}°C). Risk is relative to a {m['reference']:.0f}°C day. Shading: 95% interval.\nCitywide; the public records do not give bairro of residence.")
     save(f, "6_heat_deaths_by_age.png")
 
 if __name__ == "__main__":
