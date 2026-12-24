@@ -1,0 +1,8 @@
+requests
+pandas
+numpy
+geopandas
+matplotlib
+statsmodels
+numba
+patsy

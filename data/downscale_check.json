@@ -1,0 +1,8 @@
+{
+ "days": 99,
+ "bairros": 165,
+ "cv_rmse_c": 0.64,
+ "cv_bias_hottest15_c": -0.19,
+ "spatial_sd_c": 0.96,
+ "published_ci95_c": 3.8
+}

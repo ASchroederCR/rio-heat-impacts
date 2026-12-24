@@ -1,0 +1,241 @@
+{
+ "date_range": [
+  "2026-09-01",
+  "2026-12-23"
+ ],
+ "era5_through": "2026-12-17",
+ "population": 6211223,
+ "bairros": 167,
+ "ranked": 157,
+ "top_n": 20,
+ "robust": {
+  "lowincome": {
+   "bairros": [
+    "Jacarezinho",
+    "Acari",
+    "Complexo do Alemão",
+    "Jacaré",
+    "Tauá",
+    "Bancários",
+    "Vasco da Gama",
+    "Maré",
+    "Manguinhos",
+    "Benfica",
+    "Parque Colúmbia",
+    "Vigário Geral"
+   ],
+   "pop": 398807,
+   "older": 55173
+  },
+  "older": {
+   "bairros": [
+    "Méier",
+    "Moneró",
+    "Cachambi",
+    "Abolição",
+    "Todos os Santos",
+    "Maria da Graça",
+    "Higienópolis",
+    "Riachuelo",
+    "Jabour",
+    "Encantado",
+    "Cocotá",
+    "Campinho",
+    "Bonsucesso",
+    "Vila da Penha",
+    "Ramos",
+    "Pilares",
+    "Maracanã"
+   ],
+   "pop": 300271,
+   "older": 82703
+  }
+ },
+ "hottest20": {
+  "bairros": [
+   "Jacaré",
+   "Bonsucesso",
+   "Maria da Graça",
+   "Cachambi",
+   "Jacarezinho",
+   "Moneró",
+   "Del Castilho",
+   "Ramos",
+   "Inhaúma",
+   "Tauá",
+   "Encantado",
+   "Pilares",
+   "Turiaçú",
+   "Méier",
+   "Campinho",
+   "Cocotá",
+   "Madureira",
+   "Higienópolis",
+   "Todos os Santos",
+   "Abolição"
+  ],
+  "also_top20_by_surface": 5,
+  "survive_model_error": 4.7,
+  "n": 20,
+  "pop": 419283,
+  "favela_pop": 82026
+ },
+ "pop_60plus": 1254600,
+ "favela_pop": 1350189,
+ "distinct_air_series": 23,
+ "days": 114,
+ "days_over_p95": 16,
+ "days_final": 108,
+ "monthly_anomaly_c": {
+  "2026-09": -2.32,
+  "2026-10": -0.98,
+  "2026-11": 2.72,
+  "2026-12": 0.45
+ },
+ "season_by_year": [
+  {
+   "yr": 2016,
+   "d36": 8.5,
+   "d40": 0.0,
+   "mean_max": 28.86
+  },
+  {
+   "yr": 2017,
+   "d36": 6.0,
+   "d40": 0.0,
+   "mean_max": 29.96
+  },
+  {
+   "yr": 2018,
+   "d36": 7.0,
+   "d40": 0.0,
+   "mean_max": 29.34
+  },
+  {
+   "yr": 2019,
+   "d36": 4.5,
+   "d40": 0.25,
+   "mean_max": 29.68
+  },
+  {
+   "yr": 2020,
+   "d36": 9.75,
+   "d40": 1.5,
+   "mean_max": 30.67
+  },
+  {
+   "yr": 2021,
+   "d36": 5.5,
+   "d40": 0.0,
+   "mean_max": 28.35
+  },
+  {
+   "yr": 2022,
+   "d36": 4.0,
+   "d40": 0.0,
+   "mean_max": 28.34
+  },
+  {
+   "yr": 2023,
+   "d36": 27.0,
+   "d40": 9.75,
+   "mean_max": 32.59
+  },
+  {
+   "yr": 2024,
+   "d36": 8.5,
+   "d40": 0.0,
+   "mean_max": 30.79
+  },
+  {
+   "yr": 2025,
+   "d36": 5.0,
+   "d40": 0.0,
+   "mean_max": 29.21
+  },
+  {
+   "yr": 2026,
+   "d36": 17.0,
+   "d40": 3.75,
+   "mean_max": 29.85
+  }
+ ],
+ "level_days": {
+  "1": 91,
+  "2": 8,
+  "3": 9,
+  "4": 3,
+  "5": 3
+ },
+ "factor_correlation": {
+  "heat": {
+   "heat": 1.0,
+   "older": 0.15,
+   "income_low": 0.1,
+   "favela": -0.13
+  },
+  "older": {
+   "heat": 0.15,
+   "older": 1.0,
+   "income_low": -0.74,
+   "favela": -0.57
+  },
+  "income_low": {
+   "heat": 0.1,
+   "older": -0.74,
+   "income_low": 1.0,
+   "favela": 0.53
+  },
+  "favela": {
+   "heat": -0.13,
+   "older": -0.57,
+   "income_low": 0.53,
+   "favela": 1.0
+  }
+ },
+ "age_coverage_min": 0.133,
+ "extreme_heat_deaths_per_year": {
+  "all": [
+   523,
+   443,
+   606
+  ],
+  "0-59": [
+   74,
+   38,
+   110
+  ],
+  "60-79": [
+   190,
+   140,
+   241
+  ],
+  "80+": [
+   258,
+   211,
+   306
+  ]
+ },
+ "risk_at_40c": {
+  "all": [
+   1.137,
+   1.111,
+   1.165
+  ],
+  "0-59": [
+   1.106,
+   1.054,
+   1.161
+  ],
+  "60-79": [
+   1.115,
+   1.076,
+   1.154
+  ],
+  "80+": [
+   1.182,
+   1.138,
+   1.227
+  ]
+ }
+}
