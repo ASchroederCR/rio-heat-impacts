@@ -37,7 +37,7 @@ The mortality, hospital and plot scripts need `requirements.txt` (matplotlib, st
 ## Heat and hospital admissions (`hospital.py`)
 - Urgent public-system (SUS) admissions of Rio residents for natural causes, SIH/DATASUS, by admission date, 2016-2025. Private care is missing. 2026 is downloaded but left out because recent months are incomplete.
 - Continuation records and duplicates removed. Mental health, pregnancy, injury and contact codes left out. Same model as deaths, plus holiday and 1st-of-month terms (5.9% of admissions are dated the 1st).
-- RR at 40 C against 31 C: all ages 1.02 (0.99-1.05); aged 80+ 1.12 (1.05-1.20); dehydration and gut infection 1.35 (1.08-1.72), but only 1.2 admissions a day. Sensitivity runs are in `data/hospital.json`. Run `mortality.py` first: it sets the reference temperature.
+- RR at 40 C against 31 C: all ages 1.02 (0.99-1.05); aged 80+ 1.12 (1.05-1.20). Causes are compared with 29 C instead (`CAUSE_REF`): dehydration and gut infection 1.42 (1.11-1.83), about 421 admissions a year. Sensitivity runs are in `data/hospital.json`. Run `mortality.py` first: it sets the reference temperature.
 - Bairro comes from the home postcode, placed with the 2022 census address register (CNEFE). 81% of admissions are placed; 67 postcodes with implausibly many admissions per address (for example 23555-012 in Santa Cruz) are not placed, so rates are too low in some bairros, Santa Cruz especially.
 - No detectable difference in the heat effect between planning regions, or between hotter and cooler or poorer and richer bairros. Each region uses its own downscaled series, but day-to-day changes are almost the same everywhere (r about 0.99), so this has little power to separate local heat from citywide heat.
 

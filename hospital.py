@@ -13,6 +13,7 @@ CAUSES = {"Kidney and urinary": lambda c: c.between("N00", "N39"), "Dehydration 
           "Diabetes": lambda c: c.between("E10", "E14"), "Heart and circulation": lambda c: c.str[0] == "I", "Respiratory": lambda c: c.str[0] == "J",
           "Skin infection": lambda c: c.between("L00", "L08"), "Appendicitis (control)": lambda c: c.between("K35", "K37")}
 NAT = list("ABCDEGHIJKLMNR")       # natural causes; mental health (F), pregnancy, injury, contact codes left out
+CAUSE_REF = 29.0                   # comparison day for the by-cause results; other results use the minimum-mortality value
 MAX_PER_ADDRESS = 15               # postcodes above this look like institutional or placeholder addresses
 
 
@@ -48,8 +49,8 @@ def main():
     add = lambda sec, k, y, ex=x, kw={}, rf=ref, pt=pts, fl="": J.__setitem__((sec, k), (fl, y, ex, kw, rf, pt))
     add("age", "all", c(u), fl="grid att")
     for g, (a, b) in AGES.items(): add("age", g, c(u[u.age.between(a, b)]), fl="grid att")
-    for k, f in CAUSES.items(): add("cause", k, c(u[f(u.icd)]), fl="att")
-    add("cause", "Scheduled admissions (control)", c(d[~d.urgent & d.nat]), fl="att")
+    for k, f in CAUSES.items(): add("cause", k, c(u[f(u.icd)]), rf=CAUSE_REF, fl="att")
+    add("cause", "Scheduled admissions (control)", c(d[~d.urgent & d.nat]), rf=CAUSE_REF, fl="att")
     for lab, kw in [("lag 0-3", {"L": 3}), ("lag 0-14", {"L": 14}), ("time df 5/yr", {"dfyr": 5}), ("time df 10/yr", {"dfyr": 10}), ("COVID period kept", {"drop": []}), ("without 2023, the hottest year", {"drop": COVID+[("2023-01-01", "2023-12-31")]})]:
         add("sens", lab, c(u), kw=kw)
         add("sens 80+", lab, c(u[u.age >= 80]), kw=kw); add("sens dehydration/gut", lab, c(u[CAUSES["Dehydration and gut infection"](u.icd)]), kw=kw)
@@ -65,7 +66,7 @@ def main():
         for k, B in thirds(v[col]).items(): add("strata", f"{nme}|{k}", c(u[u.bairro.isin(B)]), ex=ds.city(L[[b for b in B if b in L]], t.population))
     for r in sorted(t.region.unique()): add("region", r, c(u[u.region == r]), ex=ds.city(L[[b for b in t.index[t.region == r] if b in L]], t.population))
     with ProcessPoolExecutor(5) as ex: res = dict(zip(J, ex.map(job, J.values())))
-    R = {"reference": ref, "p95": pts["p95"], "excluded_postcodes": nbad, "share_placed": round(float(u.bairro.notna().mean()), 3)}
+    R = {"reference": ref, "cause_reference": CAUSE_REF, "p95": pts["p95"], "excluded_postcodes": nbad, "share_placed": round(float(u.bairro.notna().mean()), 3)}
     for (s, k), o in res.items(): R.setdefault(s, {})[k] = o
     # descriptive: observed / expected by heat band (expected = same weekday, +-28 days, other days)
     y = c(u).astype(float); keep = ~((ix >= COVID[0][0]) & (ix <= COVID[0][1])) & (ix.day != 1) & (calendar(ix)[:, 0] == 0); yy = y.where(keep)

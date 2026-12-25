@@ -27,10 +27,15 @@ def ages():
 
 def causes():
     d = R["cause"]; con = [k for k in d if "control" in k]; o = sorted([k for k in d if k not in con], key=lambda k: d[k]["hi40"][0]); names = con+o; y = np.r_[np.arange(len(con)), np.arange(len(o))+len(con)+.6]
-    f, a = plt.subplots(figsize=(11, 6.4)); f.subplots_adjust(left=.25, right=.80, top=.84, bottom=.15); a.axvline(0, color=INK2, lw=1)
-    for yy, k in zip(y, names): v = [(z-1)*100 for z in d[k]["hi40"]]; c = CTRL if k in con else C[0]; a.plot(v[1:], [yy]*2, color=c, lw=2); a.plot(v[0], yy, "o", ms=9, color=c); a.text(1.02, yy, f"{v[0]:+.0f}%  ({v[1]:+.0f} to {v[2]:+.0f})", transform=a.get_yaxis_transform(), va="center", size=10.5)
-    a.set_yticks(y, [k.replace(" (control)", "\n(control)") for k in names]); a.set_xlim(-20, 90); a.set_xticks([-20, 0, 20, 40, 60, 80], ["−20%", "0", "+20%", "+40%", "+60%", "+80%"]); clean(a, "x")
-    head(f, "Dehydration and gut infections may rise most in heat, but cases are few", f"Change in admissions at a 40°C heat index against a {R['reference']:.0f}°C day, with 95% interval. Heat should not affect the controls.", SIH+"\nDehydration and gut infection averages about one admission a day. Several causes were tested, so results whose interval nearly reaches zero could be chance."); save(f, "9_admissions_by_cause.png")
+    tot = R["age"]["all"]["per_year"]; sg = lambda v: f"{v:+.0f}".replace("-0", "0").replace("+0", "0") if round(v) == 0 else f"{v:+.0f}"
+    f, a = plt.subplots(figsize=(14, 6.8)); f.subplots_adjust(left=.17, right=.56, top=.77, bottom=.15); a.axvline(0, color=INK2, lw=1); tr = a.get_yaxis_transform(); X = (1.04, 1.40, 1.76)
+    for x, h in zip(X, ("Change at 40°C\n(95% interval)", "Admissions a year\n(share of urgent)", "Extra a year from extreme\nheat (95% interval)")): a.text(x, y[-1]+.62, h, transform=tr, va="bottom", size=10.5, weight="bold")
+    for yy, k in zip(y, names):
+        q = d[k]; v = [(z-1)*100 for z in q["hi40"]]; e = q["extreme_per_year"]; c = CTRL if k in con else C[0]; a.plot(v[1:], [yy]*2, color=c, lw=2); a.plot(v[0], yy, "o", ms=9, color=c)
+        n = f"{q['per_year']:,}" + ("" if k.startswith("Scheduled") else f"  ({q['per_year']/tot:.1%})")
+        for x, t_ in zip(X, (f"{sg(v[0])}%  ({sg(v[1])} to {sg(v[2])})", n, f"{sg(e[0])}  ({sg(e[1])} to {sg(e[2])})")): a.text(x, yy, t_, transform=tr, va="center", size=10.5)
+    a.set_yticks(y, [k.replace(" (control)", "\n(control)") for k in names]); a.set_ylim(-.5, y[-1]+.5); a.set_xlim(-20, 100); a.set_xticks([-20, 0, 20, 40, 60, 80, 100], ["−20%", "0", "+20%", "+40%", "+60%", "+80%", "+100%"]); clean(a, "x")
+    head(f, "Dehydration and gut infections rise the most in heat", f"Percent change in admissions at a 40°C heat index against a {R['cause_reference']:.0f}°C day. Heat should not affect the controls.", SIH+f"\nExtreme heat = days above the 95th percentile ({R['p95']:.1f}°C). Shares are of the {tot:,} urgent natural-cause admissions a year. Several causes were tested, so results whose interval nearly reaches zero could be chance."); save(f, "9_admissions_by_cause.png")
 
 def regions():
     d = pd.read_csv(p("data/hospital_regions.csv"), encoding="utf-8-sig").set_index("region"); q = g.join(d[["shrunk"]], on="region"); f = plt.figure(figsize=(14, 7)); a, b = f.add_axes([.01, .10, .56, .72]), f.add_axes([.71, .13, .27, .70])
