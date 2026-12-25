@@ -11,6 +11,7 @@ import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt, numpy as np, pandas as pd
 from matplotlib import font_manager
 from heatindex import heat_index_f, f2c
+from figtext import fill
 
 BASE = os.path.dirname(os.path.abspath(__file__)); p = lambda *a: os.path.join(BASE, *a)
 BACK, AHEAD, TZ = 23, 7, "America/Sao_Paulo"      # days shown before today; forecast days including today
@@ -75,8 +76,8 @@ def draw(d, today, theme):
     tk = d.index[::4]; a.set_xticks(tk, [f"{x:%b} {x.day}" for x in tk]); over = int((fc.himax > fc.p95).sum()); dt = lambda x: f"{x:%b} {x.day}"
     t = f"Forecast: extreme heat every day through {dt(last)}" if over == len(fc) else f"Forecast: no extreme heat through {dt(last)}" if over == 0 else f"Forecast: extreme heat on {over} of the next {len(fc)} days"
     f.text(.02, 1-.16/6, t, size=16, weight="bold", va="top")
-    f.text(.02, 1-.52/6, "Daily maximum heat index, city average, downscaled; extreme means above the 95th percentile. Filled points on the dashed line are provisional.", size=11, color=INK2, va="top")
-    f.text(.02, .1/6, f"ERA5-Land and Open-Meteo forecast, adjusted to HeatReady's downscaled level. Issued {dt(today)}, {today.year}. Percentiles: 2016–2025, ±15 days around each date.", size=8.5, color=INK2, va="bottom")
+    fill(f, .02, 1-.52/6, "Daily maximum heat index, city average, downscaled; extreme means above the 95th percentile. Filled points on the dashed line are provisional.", size=11, color=INK2, va="top")
+    fill(f, .02, .1/6, f"ERA5-Land and Open-Meteo forecast, adjusted to HeatReady's downscaled level. Issued {dt(today)}, {today.year}. Percentiles: 2016–2025, ±15 days around each date.", size=8.5, color=INK2, va="bottom")
     f.savefig(p("plots", theme, "5_forecast.png")); plt.close(f); return t
 
 

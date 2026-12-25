@@ -6,6 +6,7 @@ import matplotlib.pyplot as plt, numpy as np, pandas as pd
 from matplotlib.colors import ListedColormap, BoundaryNorm
 from matplotlib.lines import Line2D
 from process_data import p
+from figtext import fill
 
 DARK = os.environ.get("FIG_THEME") == "dark"      # dark set goes to plots/dark, matching the page's dark mode
 if DARK:
@@ -28,8 +29,8 @@ SRC = "Heat: HeatReady downscaled daily maximum heat index, average Sep 1–Dec 
 
 def head(f, title, sub, src=SRC):
     h = f.get_figheight()
-    f.text(.02, 1-.16/h, title, size=16, weight="bold", va="top"); f.text(.02, 1-.52/h, sub, size=11, color=INK2, va="top")
-    f.text(.02, .1/h, src, size=8.5, color=INK2, va="bottom")
+    f.text(.02, 1-.16/h, title, size=16, weight="bold", va="top"); fill(f, .02, 1-.52/h, sub, size=11, color=INK2, va="top")
+    fill(f, .02, .1/h, src, size=8.5, color=INK2, va="bottom")
 def save(f, n): f.savefig(p("plots", "dark" if DARK else "", n)); plt.close(f); print(n)
 
 t = pd.read_csv(p("data/bairros.csv"), encoding="utf-8-sig").set_index("bairro")
