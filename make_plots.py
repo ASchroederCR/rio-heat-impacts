@@ -1,4 +1,4 @@
-"""Static figures -> plots/*.png. Run after process_data.py, fetch_forecast.py and mortality.py."""
+"""Static figures -> plots/*.png. Run after process_data.py and mortality.py. The forecast chart comes from refresh_forecast.py."""
 import json, os
 import geopandas as gpd, matplotlib; matplotlib.use("Agg")
 from matplotlib import font_manager
@@ -6,8 +6,6 @@ import matplotlib.pyplot as plt, numpy as np, pandas as pd
 from matplotlib.colors import ListedColormap, BoundaryNorm
 from matplotlib.lines import Line2D
 from process_data import p
-from mortality import exposure_points
-import downscale as ds
 
 DARK = os.environ.get("FIG_THEME") == "dark"      # dark set goes to plots/dark, matching the page's dark mode
 if DARK:
@@ -94,19 +92,6 @@ def map_age():
         a.legend(handles=[Line2D([], [], marker="o", ls="", color=C[1], ms=9, label="20 hottest bairros"), Line2D([], [], marker="o", ls="", color=DOT, ms=9, label="other bairros")]+hs, loc="lower right", frameon=False, fontsize=9.5, labelspacing=.8)
     head(f, "Young children and older people in the hottest bairros", "Circle area shows the number of residents in each age group, on the same scale in all three maps"); save(f, "4_map_age_groups.png")
 
-def forecast():
-    d = pd.read_csv(p("data/daily.csv"), parse_dates=["date"]).set_index("date"); s = json.load(open(p("data/summary.json"), encoding="utf-8")); j = json.load(open(p("data/cache/forecast.json")))
-    F = ds.city(ds.local(exposure_points("data/cache/forecast.json", "points"), use_published=False)); iss = pd.Timestamp(j["issued"]); o = d.loc["2026-12-01":]; fin = o[o.index <= s["era5_through"]]; mod = F[(F.index > s["era5_through"]) & (F.index < iss)]; fc = F[F.index >= iss]
-    f, a = plt.subplots(figsize=(11.5, 6)); f.subplots_adjust(left=.06, right=.87, top=.82, bottom=.13); p95 = d.ref_p95.iloc[-1]; med = d.ref_median.iloc[-1]
-    a.axvspan(iss-pd.Timedelta("12h"), fc.index[-1]+pd.Timedelta("12h"), color=SHADE, lw=0); X = fc.index[-1]+pd.Timedelta("16h")
-    for col, v, n in (("ref_p95", p95, "95th percentile"), ("ref_median", med, "Usual for\nthe date")): a.plot(list(o.index)+[fc.index[-1]], list(o[col])+[v], color=INK2 if "med" in col else C[1], lw=2); a.text(X, v, n, va="center", size=10, color=INK2)
-    a.plot(fin.index, fin.pt_himax, color=C[0], lw=2, marker="o", ms=5); m = pd.concat([fin.pt_himax.iloc[-1:], mod, fc]); a.plot(m.index, m, color=C[0], lw=2, ls=(0, (3, 2))); a.plot(mod.index, mod, "o", ms=6, color=C[0]); a.plot(fc.index, fc, "o", ms=7, mfc=BG, mec=C[0], mew=2)
-    for x, v in fc.items(): a.text(x, v+1.1, f"{v:.0f}", ha="center", size=10)
-    a.text(iss-pd.Timedelta("9h"), 21.4, "Forecast", size=10.5, weight="bold", color=INK2); a.set_ylim(20, 50); a.set_yticks(range(20, 51, 10), [f"{v}°C" for v in range(20, 51, 10)]); a.grid(axis="y", color=GRID); a.set_axisbelow(True); a.tick_params(length=0)
-    tk = pd.date_range("2026-12-01", fc.index[-1], freq="4D"); a.set_xticks(tk, [f"Dec {x.day}" for x in tk])
-    over = int((fc > p95).sum()); head(f, (f"Forecast: extreme heat every day through {fc.index[-1]:%b %d}" if over == len(fc) else f"Forecast: extreme heat on {over} of the next {len(fc)} days"), "Daily maximum heat index, city average, downscaled; extreme means above the 95th percentile. Filled points on the dashed line are provisional.", f"ERA5-Land and Open-Meteo forecast, adjusted to HeatReady's downscaled level. Issued {iss:%b %d, %Y}. Percentiles: 2016–2025, ±15 days; held constant beyond Dec 23.")
-    save(f, "5_forecast.png"); print(fc.round(1).to_dict(), "p95", p95)
-
 def mortality():
     m = json.load(open(p("data/mortality.json"))); G = ["0-59", "60-79", "80+"]; f, ax = plt.subplots(1, 4, figsize=(14, 5.6), gridspec_kw={"width_ratios": [1, 1, 1, 1.05]}); f.subplots_adjust(left=.05, right=.98, top=.76, bottom=.17, wspace=.22)
     for a, n in zip(ax, G):
@@ -119,4 +104,4 @@ def mortality():
     save(f, "6_heat_deaths_by_age.png")
 
 if __name__ == "__main__":
-    for fn in (cohorts_counts, cohorts_share, map_heat, map_age, forecast, mortality): fn()
+    for fn in (cohorts_counts, cohorts_share, map_heat, map_age, mortality): fn()

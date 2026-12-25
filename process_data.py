@@ -5,6 +5,7 @@ Heat is HeatReady's downscaled daily maximum heat index (downscale.py). Run with
 """
 import json, os
 import geopandas as gpd, numpy as np, pandas as pd
+from heatindex import heat_index_f, f2c
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 p = lambda *a: os.path.join(BASE, *a)
@@ -14,19 +15,6 @@ TOP_N = 20
 N_SIM = 4000
 COHORTS = {"n0_4": ["V01031"], "n5_14": ["V01032", "V01033"], "n60_69": ["V01040"], "n70": ["V01041"],
            "n15_59": ["V01034", "V01035", "V01036", "V01037", "V01038", "V01039"]}
-
-
-def heat_index_f(t, r):
-    """Same Rothfusz/NWS steps the HeatReady docs describe. t in C, r in %."""
-    T = t * 1.8 + 32
-    H = (-42.379 + 2.04901523*T + 10.14333127*r - .22475541*T*r - .00683783*T*T - .05481717*r*r
-         + .00122874*T*T*r + .00085282*T*r*r - .00000199*T*T*r*r)
-    H = np.where((r < 13) & (T >= 80) & (T <= 112), H - ((13-r)/4)*np.sqrt(np.clip((17-abs(T-95))/17, 0, None)), H)
-    H = np.where((r > 85) & (T >= 80) & (T <= 87), H + ((r-85)/10)*((87-T)/5), H)
-    return np.where(H < 80, .5*(T + 61 + (T-68)*1.2 + r*.094), H)
-
-
-f2c = lambda f: (f - 32) / 1.8
 
 
 # ---------- census sectors -> 167 bairros ----------
