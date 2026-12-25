@@ -15,6 +15,8 @@
     .venv/Scripts/python hospital.py             # -> data/hospital.json, hospital_regions.csv, hospital_bairros.csv
     .venv/Scripts/python make_hospital_plots.py  # -> plots/7 to 11
 
+Run both plot scripts a second time with `FIG_THEME=dark` set to refresh `plots/dark/`, which the page shows in dark mode.
+
 The mortality, hospital and plot scripts need `requirements.txt` (matplotlib, statsmodels, numba), installed in `.venv/`.
 
 ## Method
