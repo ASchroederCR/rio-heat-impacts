@@ -12,6 +12,7 @@ from process_data import p, f2c, heat_index_f
 GROUPS = {"0-59": (0, 59), "60-79": (60, 79), "80+": (80, 200)}
 COVID = [("2020-03-01", "2022-03-31")]
 NSIM, SEED = 2000, 7
+REF = 29.0      # comparison day (C heat index) for every deaths and admissions result
 
 
 def deaths():
@@ -99,8 +100,8 @@ def main():
     D["all"] = D[list(GROUPS)].sum(axis=1)
     res = {"p95": q(95), "p99": q(99), "max": float(x.max()), "days": len(x), "deaths_used": {}, "groups": {}}
     grid = np.linspace(q(1), x.max(), 60); base = Model(D["all"], x)
-    inner = np.linspace(q(5), q(90), 80); ref = float(inner[np.argmin(base.rr(inner, q(50))[0])])
-    res["reference"] = ref; print("dispersion", round(base.disp, 2), "min-mortality HI max", round(ref, 1), "p95", round(q(95), 1), "p99", round(q(99), 1), "max", round(x.max(), 1))
+    inner = np.linspace(q(5), q(90), 80); low = float(inner[np.argmin(base.rr(inner, q(50))[0])]); ref = REF
+    res["reference"] = ref; res["lowest_mortality_at"] = low; print("dispersion", round(base.disp, 2), "min-mortality HI max", round(low, 1), "p95", round(q(95), 1), "p99", round(q(99), 1), "max", round(x.max(), 1))
     for g in ["all", *GROUPS]:
         m = base if g == "all" else Model(D[g], x); r = m.rr(grid, ref)
         o = {"grid": grid.round(2).tolist(), "rr": r[0].round(4).tolist(), "lo": r[1].round(4).tolist(), "hi": r[2].round(4).tolist()}

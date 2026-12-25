@@ -31,13 +31,13 @@ The mortality, hospital and plot scripts need `requirements.txt` (matplotlib, st
 ## Heat and deaths (`mortality.py`)
 - Daily natural-cause deaths of Rio residents, SIM/DATASUS 2016-2025, by age. Quasi-Poisson distributed-lag model, lag 0-7 days, 7 df/year for season and trend, day of week. Mar 2020-Mar 2022 left out.
 - Exposure: city-average downscaled daily maximum heat index. "Extreme" is above the all-year 95th percentile (39.9 C); the season chart instead uses a percentile for the time of year.
-- Sensitivity checks are in `data/mortality.json`. The placebo (heat three weeks later) gives RR 0.967 (0.936-1.001), slightly off 1, so expect a few percent of residual seasonal error.
+- Sensitivity checks are in `data/mortality.json`. The placebo (heat three weeks later) gives RR 0.972 (0.940-1.005), slightly below 1, so expect a few percent of residual seasonal error.
 - Citywide only: the public files have no bairro of residence.
 
 ## Heat and hospital admissions (`hospital.py`)
 - Urgent public-system (SUS) admissions of Rio residents for natural causes, SIH/DATASUS, by admission date, 2016-2025. Private care is missing. 2026 is downloaded but left out because recent months are incomplete.
 - Continuation records and duplicates removed. Mental health, pregnancy, injury and contact codes left out. Same model as deaths, plus holiday and 1st-of-month terms (5.9% of admissions are dated the 1st).
-- RR at 40 C against 31 C: all ages 1.02 (0.99-1.05); aged 80+ 1.12 (1.05-1.20). Causes are compared with 29 C instead (`CAUSE_REF`): dehydration and gut infection 1.42 (1.11-1.83), about 421 admissions a year. Sensitivity runs are in `data/hospital.json`. Run `mortality.py` first: it sets the reference temperature.
+- RR at 40 C against 29 C: all ages 1.02 (0.99-1.05); aged 80+ 1.12 (1.05-1.20). Dehydration and gut infection 1.42 (1.11-1.83), about 421 admissions a year. Sensitivity runs are in `data/hospital.json`. Run `mortality.py` first: `REF` there sets the 29 C comparison day for all deaths and admissions results. The lowest mortality is at about 31 C.
 - Bairro comes from the home postcode, placed with the 2022 census address register (CNEFE). 81% of admissions are placed; 67 postcodes with implausibly many admissions per address (for example 23555-012 in Santa Cruz) are not placed, so rates are too low in some bairros, Santa Cruz especially.
 - No detectable difference in the heat effect between planning regions, or between hotter and cooler or poorer and richer bairros. Each region uses its own downscaled series, but day-to-day changes are almost the same everywhere (r about 0.99), so this has little power to separate local heat from citywide heat.
 
